@@ -1,0 +1,25 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.vercel/
+.netlify/
+test-results/
+playwright-report/
+next-env.d.ts
+.local/
+*.tsbuildinfo
+*.log
+
+# Local environments
+.venv/
+__pycache__/
+.DS_Store
+Thumbs.db

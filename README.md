@@ -30,4 +30,23 @@ System design and computer networks are our first example topics. Our goal is to
 
 ## Project status
 
-Early design stage. Setup instructions will follow with the first working prototype.
+The first scaffold includes a four-node guest lesson, a prediction exercise and an isolated Sarvam diagnostic. The lesson uses a fixed view while the editable React Flow canvas is pending. The public-facing UI makes no paid requests. Authentication, cloud progress, live mentoring and deployment are still planned.
+
+## Local development
+
+Use a supported even-numbered Node release from 22.18 onward. Start in the folder containing this README. No key is needed to run the guest lesson.
+
+1. Run `npm ci` to install the versions pinned in `package-lock.json`.
+2. Run `npm run dev` and open [localhost:3000](http://localhost:3000).
+3. Send two requests, take A offline, select a destination and check the prediction. Try again to reset.
+
+| Check | Command |
+| --- | --- |
+| Offline provider fixtures, no install or key required | `npm run test:smoke` |
+| TypeScript, lesson tests and production build | `npm run typecheck`, `npm test`, `npm run build` |
+| Browser checks at 360 and 1440 pixels | `npx playwright install chromium` once, then `npm run test:e2e` |
+| Opt-in live diagnostic, spends credits | See [verification notes](docs/VERIFICATION.md) before running |
+
+## Project guides
+
+Read the [spec](docs/SPEC.md), [technical choices](docs/TECH_CHOICES.md), [learning contracts](docs/LEARNING.md), [dependency map](docs/DELIVERY.md#dependency-map) and [agent instructions](AGENTS.md). The [verification log](docs/VERIFICATION.md) distinguishes completed checks from outstanding work.
