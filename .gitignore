@@ -1,0 +1,20 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.vercel/
+*.tsbuildinfo
+*.log
+
+# Local environments
+.venv/
+__pycache__/
+.DS_Store
+Thumbs.db
