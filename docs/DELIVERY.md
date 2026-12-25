@@ -28,7 +28,9 @@ Start with the issue list and one milestone for the live demo. If a board helps,
 
 Antriksh owns the initial scaffold, requirements and first shared interfaces. Merge these into the organisation before parallel implementation. Agree on a versioned course, a four-node scene, a prediction card, an action envelope and an unavailable-provider result. Share one valid and one rejected fixture per boundary. The presentation side consumes those fixtures while the integration side makes real responses pass the same checks.
 
-**Suggested split after scaffolding.** A owns the workspace and browser interactions. B owns domain logic, provider integration and server policy. Both may discuss any feature. Only one edits a particular module at a time. Swap the lanes if that better matches your skills.
+**Unassigned lanes.** A owns the workspace and browser interactions. B owns domain logic, provider integration and server policy. AntrikshNarang and krishajoshi14 will choose lanes together after scaffolding. Keep tickets local until the scaffold is pushed and publication is authorised. Only one contributor edits a particular module at a time.
+
+**Starting point for both lanes.** Review the S0 sample before creating tickets. The sample has a fixed diagram, guided prediction and a small pure routing reducer. A2 adds the editable React Flow registry. B1 extends the tested rules with editable connectivity and a repair rubric. B2 and B3 can reuse the bounded provider diagnostic without treating synthetic checks as live evidence.
 
 ## Starter issues
 

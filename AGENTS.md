@@ -7,7 +7,7 @@ Read [the product and engineering spec](docs/SPEC.md) before changing behaviour.
 - Check the current branch, remotes, working tree and any instructions in the affected directory. Preserve unrelated edits and untracked files. Never assume the working tree is disposable.
 - Check the decision table in the spec. Treat proposals as proposals. Resolve a consequential open decision with the team before building around it. During design review, edit documentation only. Do not scaffold, install dependencies, provision services or run live calls as part of a documentation task.
 - Pick one user-visible result and its acceptance test. For a shared contract change, agree on a representative input and expected output with the other contributor before changing either side.
-- Follow the stack and scripts in the actual repository once they exist. There is no application scaffold or test command in this revision. Update this section with verified setup, check and run commands in the first scaffold change.
+- Use Node 22.18+ on a supported even-numbered release and npm. See [setup and checks](README.md#local-development). The provider fixtures run without install via `npm run test:smoke`. After installation run `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e`. Never include the live diagnostic in ordinary tests or builds. See [verification status](docs/VERIFICATION.md) for what has actually run.
 
 ## Protect the learner experience
 
@@ -56,3 +56,21 @@ Read [the product and engineering spec](docs/SPEC.md) before changing behaviour.
 - For paid paths, include direct unauthenticated requests, expired sessions, wrong owner, duplicate requests, denied quota, provider timeout and invalid output. Assert provider call counts. A guest, cache replay or denied request must add zero calls.
 - Keep changes reviewable on a feature branch. Verify remotes before pushing. In the fork workflow, push to the contributor’s origin and target Root-Access-Devs/jigyasa main with a pull request. Do not push, deploy, publish or change shared services without authorisation.
 - Describe behaviour, checks run, known gaps and any cost or migration impact in the handoff. Update the spec when a decision changes. Document a rollback path for auth, persistence, billing and public release changes.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

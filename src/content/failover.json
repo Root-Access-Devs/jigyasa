@@ -1,0 +1,73 @@
+{
+  "id": "lb-health",
+  "revision": 1,
+  "course": "System design",
+  "title": "Load balancing",
+  "goal": "Predict how a load balancer responds when a server fails.",
+  "terms": [
+    "load balancer",
+    "Server A",
+    "Server B",
+    "health check",
+    "round robin"
+  ],
+  "scene": {
+    "template": "two-backend",
+    "nodes": [
+      {
+        "id": "client",
+        "kind": "client",
+        "label": "Client"
+      },
+      {
+        "id": "lb",
+        "kind": "balancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "A",
+        "kind": "server",
+        "label": "Server A"
+      },
+      {
+        "id": "B",
+        "kind": "server",
+        "label": "Server B"
+      }
+    ],
+    "edges": [
+      [
+        "client",
+        "lb"
+      ],
+      [
+        "lb",
+        "A"
+      ],
+      [
+        "lb",
+        "B"
+      ]
+    ]
+  },
+  "prediction": {
+    "id": "after-a",
+    "question": "Which server gets the next request after the health check?",
+    "options": [
+      {
+        "id": "A",
+        "label": "Server A"
+      },
+      {
+        "id": "B",
+        "label": "Server B"
+      },
+      {
+        "id": "none",
+        "label": "Neither"
+      }
+    ],
+    "correct": "B",
+    "explanation": "The health check removes A from rotation. B is still healthy, so the next request goes to B."
+  }
+}

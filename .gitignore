@@ -10,6 +10,11 @@ out/
 dist/
 coverage/
 .vercel/
+.netlify/
+test-results/
+playwright-report/
+next-env.d.ts
+.local/
 *.tsbuildinfo
 *.log
 
