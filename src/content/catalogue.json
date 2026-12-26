@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "courses": [
+    {
+      "schemaVersion": 1,
+      "id": "system-design-lb",
+      "revision": 1,
+      "status": "published",
+      "topic": "System design",
+      "level": "beginner",
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "estimatedMinutes": 10,
+      "title": {
+        "en": "Load balancing & failover",
+        "hi": "लोड बैलेंसिंग और फेलओवर"
+      },
+      "summary": {
+        "en": "Watch round-robin traffic, predict failover after a health check, and repair a broken backend diagram.",
+        "hi": "राउंड-रॉबिन ट्रैफ़िक देखें, हेल्थ चेक के बाद फेलओवर का अनुमान लगाएँ और टूटे डायग्राम को ठीक करें।"
+      },
+      "objectives": [
+        {
+          "en": "Trace round-robin requests across two healthy servers",
+          "hi": "दो स्वस्थ सर्वरों पर राउंड-रॉबिन रिक्वेस्ट ट्रेस करें"
+        },
+        {
+          "en": "Predict routing before and after a failed health check",
+          "hi": "हेल्थ चेक से पहले और बाद में रूटिंग का अनुमान लगाएँ"
+        },
+        {
+          "en": "Add a backup server and verify single-server failure recovery",
+          "hi": "बैकअप सर्वर जोड़ें और एक सर्वर फेल होने पर रिकवरी जाँचें"
+        }
+      ],
+      "lessons": [
+        {
+          "lessonId": "lb-health",
+          "revision": 1,
+          "title": {
+            "en": "Load balancing: health checks & failover",
+            "hi": "लोड बैलेंसिंग: हेल्थ चेक और फेलओवर"
+          },
+          "estimatedMinutes": 10,
+          "prerequisites": []
+        }
+      ]
+    }
+  ]
+}
