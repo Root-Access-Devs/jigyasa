@@ -1,8 +1,22 @@
-# Foundation verification · 26 December 2026
+# Verification log
 
 [Scope and pass criteria](SPEC.md#p0-provider-verification) · [Issue dependencies](DELIVERY.md#dependency-map)
 
+## Research index
+
+| 26 December 2026 | What to consult before building |
+| --- | --- |
+| [Visual study](VISUAL_LEARNING.md) · 180 calls | Renderer choices, skill routing, school pilot, generation failures and paired diagrams |
+| [Individual prompt comparison](PROMPT_TESTS.md) · 96 calls | Per-skill performance, unsafe guesses, language coverage and 48 reusable cases |
+| [Course and translation experiments](AFFORDABILITY.md) · 7 calls | Draft quality, provider costs and evidence needed for learner-facing claims |
+
+These experiments ran separately from the foundation checks below. Their [follow-up work](DELIVERY.md#research-follow-up) remains open.
+
+For future runs, add a dated row and link the finding to the delivery item it changes. Keep the previous result. Record the revision, model, prompt and schema versions, sample and languages, control, success rule, rejected cases, latency, usage, rate date, estimated and reconciled costs, and what remains untested. Separate development examples, unseen evaluations, offline replays and learner studies. Use synthetic fixtures and aggregate measurements only. Record who needs to check the next decision.
+
 ## S0 guest lesson
+
+26 December 2026 · merged in [PR #1](https://github.com/Root-Access-Devs/jigyasa/pull/1)
 
 Tested on Windows with Node 26.15.1, npm 11.21.3, Next.js 16.5.3 and the `lb-health` revision 1 fixture. See the [setup commands](../README.md#local-development).
 

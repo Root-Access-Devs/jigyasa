@@ -49,4 +49,6 @@ Use a supported even-numbered Node release from 22.18 onward. Start in the folde
 
 ## Project guides
 
+Before building, check the [research TODOs](docs/DELIVERY.md#research-follow-up), [visual component choices](docs/VISUAL_LEARNING.md), [prompt comparisons](docs/PROMPT_TESTS.md) and [affordability measurements](docs/AFFORDABILITY.md).
+
 Read the [spec](docs/SPEC.md), [technical choices](docs/TECH_CHOICES.md), [learning contracts](docs/LEARNING.md), [dependency map](docs/DELIVERY.md#dependency-map) and [agent instructions](AGENTS.md). The [verification log](docs/VERIFICATION.md) distinguishes completed checks from outstanding work.

@@ -217,6 +217,8 @@ Run provider checks independently of the application first. Inspect returned dat
 
 ## Spending and reuse
 
+Read the [course cost measurements and homepage TODOs](AFFORDABILITY.md) before quoting a price or changing caps. The first draft and translation experiments exclude production delivery and review.
+
 Budget for the account that actually serves the demo. The [hackathon FAQ](https://www.sarvam.ai/year-end-hackathon/faq) describes a 1,000-credit grant. [Sarvam pricing](https://www.sarvam.ai/api-pricing) ties balances to accounts. Read the remaining balance from the dashboard before provisioning. Keep a separate production reserve and never rotate keys to extend quotas.
 
 ### What one lesson could cost
@@ -298,4 +300,4 @@ Track only the operational events needed to verify these outcomes. Separate a gu
 | Hindi and English first, then more Indian languages with capability-aware Auto input. | Choose a voice after listening tests and decide which reviewed clips to pre-generate. |
 | Separate development through personal forks. | Assign A and B, agree on the merge owner and review the public build together. |
 
-**Next milestone.** Antriksh owns the first scaffold and shared fixtures. Once the organisation baseline lands, start A1 and B1 in parallel. Follow the [dependency map](DELIVERY.md#dependency-map) and the bounded P0 plan.
+**Next milestone.** S0 landed in [PR #1](https://github.com/Root-Access-Devs/jigyasa/pull/1). Confirm ownership and start A1 and B1 in parallel. Follow the [dependency map](DELIVERY.md#dependency-map), [research follow-up](DELIVERY.md#research-follow-up) and bounded P0 plan. The [multi-subject experiments](VISUAL_LEARNING.md) inform the registry design without changing the system design release scope.
