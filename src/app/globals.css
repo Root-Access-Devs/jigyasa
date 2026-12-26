@@ -1,6 +1,66 @@
 @import "tailwindcss";
 
-:root { --ink:#172f2b; --muted:#526460; --green:#116145; --line:#d6ddd6; --lime:#c8f580; }
+/* Shared semantic design tokens (C0 / S0.5). Krisha evolves token values in #3;
+   #5, #6, #10, and #12 consume these tokens so all views stay visually cohesive. */
+:root {
+  --bg-page: #f6f7f2;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #eef3ec;
+  --bg-surface-selected: #eff8e9;
+  --bg-canvas: #102f2b;
+  --bg-canvas-bar: #133733;
+  --bg-node: #254e47;
+  --fg-primary: #172f2b;
+  --fg-muted: #526460;
+  --fg-on-canvas: #ffffff;
+  --fg-on-canvas-muted: #bce9d2;
+  --border-subtle: #d6ddd6;
+  --border-node: #83a69c;
+  --accent-primary: #116145;
+  --accent-primary-hover: #0c4d37;
+  --accent-highlight: #c8f580;
+  --status-healthy: #116145;
+  --status-offline: #ffb9a7;
+  --status-offline-bg: #513737;
+  --status-pending: #d27d15;
+  --focus-ring: #d27d15;
+  --radius-card: 20px;
+  --radius-control: 11px;
+  --font-display: Georgia, serif;
+  --font-sans: 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+
+  /* S0 compatibility aliases retained until #3 replaces raw S0 rules. */
+  --ink: var(--fg-primary);
+  --muted: var(--fg-muted);
+  --green: var(--accent-primary);
+  --line: var(--border-subtle);
+  --lime: var(--accent-highlight);
+}
+
+@theme inline {
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-surface-muted: var(--bg-surface-muted);
+  --color-surface-selected: var(--bg-surface-selected);
+  --color-canvas: var(--bg-canvas);
+  --color-canvas-bar: var(--bg-canvas-bar);
+  --color-ink: var(--fg-primary);
+  --color-ink-muted: var(--fg-muted);
+  --color-border: var(--border-subtle);
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-highlight: var(--accent-highlight);
+  --color-healthy: var(--status-healthy);
+  --color-offline: var(--status-offline);
+  --color-pending: var(--status-pending);
+  --color-focus: var(--focus-ring);
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
 * { box-sizing:border-box }
 body { margin:0; color:var(--ink); background:#f6f7f2; font:16px/1.55 'Segoe UI',system-ui,sans-serif }
 .wrap { width:min(1152px,92%); margin:auto }
