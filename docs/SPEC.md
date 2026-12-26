@@ -12,7 +12,7 @@ Jigyasa aims to give learners access to personalised mentorship regardless of la
 
 **Scope.** System design comes first. Start with the [README example](../README.md), then extend the component set. Basic maths follows later. Anyone can sign up. Use the [approved TypeScript stack](TECH_CHOICES.md). Quotas and dates are planning targets. This is a design baseline, independent of implementation status.
 
-**Working documents.** [Technology recommendation](TECH_CHOICES.md) · [Course states, vocabulary and evaluation](LEARNING.md) · [Ticket breakdown and integration rhythm](DELIVERY.md) · [UI review checklist](#experience-review)
+**Working documents.** [Engineer & AI agent handoff](HANDOFF.md) · [Technology recommendation](TECH_CHOICES.md) · [Course states, vocabulary and evaluation](LEARNING.md) · [Ticket breakdown and integration rhythm](DELIVERY.md) · [UI review checklist](#experience-review)
 
 ## Learning experience
 
@@ -42,7 +42,7 @@ Measure first-attempt success separately from eventual completion. Test with fiv
 | 0–15 s | Pick **Try load balancing** and send two requests. | The client reaches A and then B through the balancer. Routes light up and counters change. |
 | 15–30 s | Tap **What if A fails?** as a guest, or speak the question on a signed-in demo account. | Both paths use the same scenario. A goes offline. The diagram pauses before the health check. The spoken path also shows an editable transcript. |
 | 30–45 s | Choose A, B or neither for the next request **after** the check. Run the check and send. | The trace shows A removed from the eligible pool. “A ka health check fail hua, isliye request B par gayi.” Show the explanation even with sound off. |
-| 45–70 s | Open **Draw** and connect a second backend. Try a reversed connection first. | A hint points to the missing direction. Fix the edge and replay. Restore the original graph with Reset. |
+| 45–70 s | Open **Draw** (starts with Client, LB and Server A). Drag or keyboard-add backup Server B from the palette and connect it. Try a reversed connection first. | A hint points to the missing direction. Fix the edge and replay either failure. Restore the original graph with Reset. |
 | 70–90 s | Open **Test**. B now fails and the link to A is missing. | Repair the graph, run health checks and predict A. Show the first attempt, reason and next step. Returning later resumes at that step. |
 
 When the learner predicts both servers, ask which backends are still eligible. If they succeed, ask what could happen *before* the balancer detects the failure. The answer changes the next activity, not just a score.
@@ -168,7 +168,7 @@ Use two representations of the **same** lesson. Store a readable, versioned JSON
 | Mode | What the learner sees | What stays private to the exercise engine |
 | --- | --- | --- |
 | Learn | The original scene and a guided sequence with pauses | Next state until the learner predicts |
-| Draw | A copy with selected connections removed, plus valid tools | Reference constraints and scenario tests |
+| Draw | A copy starting with Client, LB and A only (backup Server B in the palette), plus valid tools | Reference constraints and scenario tests |
 | Test | A different failure or removed edge and a fresh prompt | Predicted outcome until submission and the scoring rationale |
 
 Local checks are formative. A learner inspecting a public bundle can discover its answers. Keep answer keys out of the learner-facing prompt and add server-side scoring only if a future credential or ranked test needs it.
@@ -183,7 +183,7 @@ Keep input recognition, reply language and narration voice separate. Provide exp
 
 Default the reply to the learner’s chosen language, otherwise use the detected language if supported. Show what was detected and permit correction. For ambiguous speech, keep the last confirmed choice or ask. For typed questions, follow the selected reply language or the current lesson language. [Bulbul narration](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/how-to/set-the-language) needs an explicit supported language code. Do not forward the input Auto value to synthesis.
 
-Maintain capabilities separately for input, text explanation, reviewed lesson content and spoken output. Show each available Indian language with its actual capabilities. Where speech is unavailable, offer readable captions and an explicit alternative voice language. Add voices after a native speaker checks technical terms, numbers and switch points. A language change must not reset the scene or rerun generation automatically.
+**Language coverage for initial acceptance tests.** Keep navigation chrome in English; author and test both English and Hindi lesson content with Hinglish questions, preserving canonical English technical names (`Server A`, `Load balancer`, `health check`). Maintain capabilities separately for input, text explanation, reviewed lesson content and spoken output. Show each available Indian language with its actual capabilities. Where speech is unavailable, offer readable captions and an explicit alternative voice language. Add voices after a native speaker checks technical terms, numbers and switch points. A language change must not reset the scene or rerun generation automatically.
 
 ## P0 provider verification
 
@@ -203,7 +203,7 @@ Run provider checks independently of the application first. Inspect returned dat
 | --- | --- | --- |
 | P0.1 Outline | [Sarvam 105B chat](https://docs.sarvam.ai/api/token-factory/chat-completions), `sarvam-105b` on `/v2/chat/completions` with strict JSON Schema output. Learner knows HTTP and has ten minutes. | Parseable, valid outline with three to five objectives in order, within the time budget and no invented renderer. |
 | P0.2 Expand | Ask the same chat adapter to generate only the health-check step from that outline. | A compact template reference or scene resolves to approved component IDs. Replay the same lesson in Learn and Test and check the predicted answer. No sibling lessons generated. |
-| P0.3 Transcribe | [Saaras REST](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api), `saaras:v4`, `codemix` on `/speech-to-text`. Record two clips under 15 seconds each with a consenting teammate. Use a reviewed [course shortlist](LEARNING.md#give-the-speech-engine-course-context) such as load balancer, Server A and health check. Test “अगर सर्वर ए बंद हो जाए तो क्या होगा?” with Hindi selected and the Hinglish question with Auto. | A reviewer recognises the intended failure and Server A. Log format and duration. Display an editable transcript. No retained raw clip. |
+| P0.3 Transcribe | [Saaras REST](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api), `saaras:v4`, `codemix` on `/speech-to-text`. Record two clips under 15 seconds each with a consenting teammate (browser `MediaRecorder` `audio/webm` or `audio/mp4` validated server-side, plus PCM WAV for synthetic fixtures). Use a reviewed [course shortlist](LEARNING.md#give-the-speech-engine-course-context) such as load balancer, Server A and health check. Test “अगर सर्वर ए बंद हो जाए तो क्या होगा?” with Hindi selected and the Hinglish question with Auto. | A reviewer recognises the intended failure and Server A. Log format and duration. Display an editable transcript. No retained raw clip. |
 | P0.4 Act and explain | Pass the Hinglish transcript and the two-backend scene to 105B. Then supply the simulator’s observed event for the follow-up explanation. | First turn proposes A offline and pauses for prediction. Second turn correctly explains B after the check. Text input gives the same permitted action. |
 | P0.5 Speak | [Bulbul REST](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/rest-api), `bulbul:v4-flash` on `/text-to-speech`. Pin a compatible speaker. Try a short `hi-IN` mixed-language explanation and an `en-IN` one. | Both clips decode, play and stop. A listener can distinguish A from B and follow the explanation. Replaying each causes zero new provider requests. |
 
@@ -264,16 +264,16 @@ Publish only reviewed clips with suitable reuse rights. Avoid storing microphone
 
 ## Build plan
 
-Use the [starter issues and ownership map](DELIVERY.md#starter-issues) for implementation. A owns the UI and B owns the domain engine, provider and infrastructure. Treat their shared fixtures as the integration boundary.
+Use the [handoff guide](HANDOFF.md) and [starter issues](DELIVERY.md#starter-issues) for implementation. The team uses an **Option A Full Vertical Split** so both engineers own balanced slices across AI, Visual/UI, Backend/Engine and Content Prep while keeping every accuracy-critical loop under a single owner. Land a small `S0.5` shared TypeScript contracts and mock fixtures PR before parallel feature branches begin.
 
 The [event FAQ](https://www.sarvam.ai/year-end-hackathon/faq) puts the cutoff at **00:00 IST on 30 December 2026**. December 29 is the last full day. Target an internal handoff by 20:00 IST on December 29. Check the final submission instructions separately from the leaderboard update.
 
-| Milestone | Engineer A · player and content | Engineer B · mentor and infrastructure | Shared exit test |
+| Milestone | Krisha (`#3, #7, #8, #9, #11, #13`) | Antriksh (`#4, #5, #6, #10, #12, #14`) | Shared exit test |
 | --- | --- | --- | --- |
-| Dec 26 · after approval | Define the four-node scene, legal actions and repair exercise. | Confirm stack and hosting with A. Test Sarvam contracts against the agreed examples. | Freeze one sample lesson, one turn and one failure case. Both sides use the same fixtures. |
-| Dec 27 · guest build | Render the lesson, diagram repair and prediction against fixtures. | Implement deterministic simulation and grading, then verify the fixture adapter in a secret-free preview. | An outside visitor finishes the lesson without an account or any Sarvam calls. |
-| Dec 28 · protected build | Add editable transcript, language selection, feedback and playback. | Add open signup, server policy, quotas, private cache and live calls that passed P0. | A new outside account asks in Hindi, sees a validated scene change and replays narration at no extra cost. |
-| Dec 29 · release | Check phone layout, keyboard, clear explanations and record the demo. | Verify production configuration, cost cutoff, logs, rollback and links. | Fresh visitor and signed-in runs both pass at the same public URL. Submit the organisation repo, live link and demo through the announced channel. |
+| Dec 26–27 · S0.5 + Window 1 | Ship `#3` design system, homepage, catalogue & `/lessons/[lessonId]` route; start `#8` speech AI, API & glossary. | Ship `S0.5` shared contracts & fixtures, `#4` simulation/grading engine & start `#5` React Flow canvas + `#10` Supabase auth. | Both forks compile against `S0.5` contracts; 360/1440 design tokens reviewed; guest reaches `/lessons/lb-health` in one click. |
+| Dec 27–28 · Window 2 | Ship `#7` lesson player (EN/HI copy + checkpoints), `#9` Course Planner vertical (`105b` + anti-leak), and `#8` speech API/cache. | Ship `#5` React Flow canvas & Draw palette (add Server B), `#6` in-lesson mentor (`105b`, 11/12 holdout gate + explicit **Apply** card), and `#10` OAuth/RLS. | Guest completes full Learn, Draw (add Server B) and Test in EN & HI with zero paid calls; planner & speech pass fixture tests. |
+| Dec 28–29 · Window 3 | Ship `#11` browser `MediaRecorder` (`webm/mp4`) voice/language UI & workspace wiring. | Ship `#12` atomic `withPaidGate` quotas (₹5/user/day + 25% global), deduplication, usage ledger & allowance UI. | External signed-in account asks in Hindi/Hinglish, sees validated Apply card, and replays narration at zero extra cost. |
+| Dec 29 · Release | Run `#13` 360/1440 a11y walkthrough, EN/HI checks & record the demo. | Run `#14` Netlify Free deploy, cost cutoff, paid kill switch & rollback verification. | Fresh visitor and signed-in runs pass at the same public URL. Submit org repo, live link and demo through the announced channel. |
 
 **Cut order.** Defer streaming, additional subjects, more node types and cross-device sync first. If the live gate is unsafe, keep the public build in guided mode. Demonstrate working private integrations separately and label any fixtures. Never make credits available anonymously to meet a deadline.
 
@@ -300,4 +300,4 @@ Track only the operational events needed to verify these outcomes. Separate a gu
 | Hindi and English first, then more Indian languages with capability-aware Auto input. | Choose a voice after listening tests and decide which reviewed clips to pre-generate. |
 | Separate development through personal forks. | Assign A and B, agree on the merge owner and review the public build together. |
 
-**Next milestone.** S0 landed in [PR #1](https://github.com/Root-Access-Devs/jigyasa/pull/1). Confirm ownership and start A1 and B1 in parallel. Follow the [dependency map](DELIVERY.md#dependency-map), [research follow-up](DELIVERY.md#research-follow-up) and bounded P0 plan. The [multi-subject experiments](VISUAL_LEARNING.md) inform the registry design without changing the system design release scope.
+**Next milestone.** S0 landed in [PR #1](https://github.com/Root-Access-Devs/jigyasa/pull/1) and research evidence landed in [PR #2](https://github.com/Root-Access-Devs/jigyasa/pull/2). Ownership is locked under the **Option A Full Vertical Split** in [HANDOFF.md](HANDOFF.md). Land `S0.5` shared TypeScript contracts and mock fixtures next, then start `#3`/`#8` (Krisha) and `#4`/`#10` (Antriksh) in parallel. Follow the [dependency map](DELIVERY.md#dependency-map) and [research follow-up](DELIVERY.md#research-follow-up). The [multi-subject experiments](VISUAL_LEARNING.md) inform the generic `ActivityRegistry` boundary without expanding the system design hackathon release scope.

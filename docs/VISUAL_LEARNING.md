@@ -27,7 +27,7 @@ These are measured prototype options. Approximate sizes are the individual distr
 
 | Activity | First implementation | What to check |
 | --- | --- | --- |
-| System design | Keep the S0 pure simulation. Use React Flow for editing when A2 lands. | Health and last observed eligibility differ. Reversed edges fail. Check keyboard repair, first attempt and replay. |
+| System design | Keep the S0 pure simulation (`#4`). Use React Flow for editing and the Draw palette (add Server B) when `#5` lands. | Health and last observed eligibility differ. Reversed edges fail with a specific hint. Check keyboard repair, first attempt and replay. |
 | Fractions | CSS strips and an SVG number line | Preserve the original whole and shaded length. Splitting every third in two yields sixths. Reject nonintegral shaded counts for a whole-piece task. |
 | Right triangles | SVG for fixed diagrams. [JSXGraph](https://jsxgraph.org/) 1.14.4, 255 KiB, for linked constructions. | Use positive perpendicular lengths, keep base and height distinct, scale axes equally and calculate the hypotenuse locally. Only fixed points were captured. |
 | Reactions | [KaTeX with mhchem](https://katex.org/docs/libs) 0.19.2, 75 + 8 KiB. Pair the equation with an SVG atom count. | Lock chemical subscripts, balance each element and reduce coefficients. The prototype handles a few three-species exercises only. |

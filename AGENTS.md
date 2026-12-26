@@ -18,7 +18,7 @@ Read [the product and engineering spec](docs/SPEC.md) before changing behaviour.
 
 ## Coordinate with the other engineer
 
-- Follow [the delivery guide](docs/DELIVERY.md). Organisation issues own current tasks. Markdown documents enduring decisions. Check the assigned issue, latest upstream changes, open PRs and reserved files when available. If GitHub is unavailable, report what could not be checked. Never claim that a task is free or assigned without evidence.
+- Follow [the delivery guide](docs/DELIVERY.md). Start with the [issue handoff and shared examples](docs/HANDOFF.md) for the assigned task. Organisation issues own current tasks. Markdown documents enduring decisions. Check the assigned issue, latest upstream changes, open PRs and reserved files when available. If GitHub is unavailable, report what could not be checked. Never claim that a task is free or assigned without evidence.
 - Keep one owner per ticket and one editor per shared surface. Stay inside the agreed scope. Where work overlaps, propose a contract or fixture and a separate small PR. Preserve the other person’s work. Flag blockers early and use the shared fixture to continue independently.
 - Keep each PR independently testable. Treat ten hours as the maximum interval between joint checks during active work. Do not wait to integrate a reviewed prerequisite. A checkpoint never authorises pushing or merging.
 
