@@ -54,6 +54,25 @@ The short IDs below help map dependencies before GitHub assigns numbers. Start w
 
 **Integration ownership.** A wires the browser entry point and owns shared styling. B wires server routes and data stores. A handles dependency and lockfile edits during the first window. B takes deployment configuration after S0. For a new contract, merge the small additive change and fixture first. Keep the previous shape readable until both callers migrate.
 
+## Research follow-up
+
+S0 landed in [PR #1](https://github.com/Root-Access-Devs/jigyasa/pull/1). These checklist items attach to the remaining tickets. The experiments are evidence for implementation, not shipped features or assignments.
+
+### Affordability on learner pages
+
+- [ ] **A1 · Homepage, catalogue and course details.** Reserve space for a reviewed course-generation example, translation cost per additional language and a study-day example. Test ₹1–2 per course and ₹10 per day as hypotheses. Show a useful free lesson path while evidence is missing. Follow the [display and measurement plan](AFFORDABILITY.md).
+- [ ] **B5 · Cost measurement.** Separate generation, translation, new narration, transcription, tutoring and replay. Count failed attempts and measure cost per accepted course and learner-day. Keep private inputs out of analytics.
+- [ ] **A5 · Language and usage.** Show what is already available, optional voice costs and the remaining allowance. Require confirmation before new paid work. A locale change or cached replay must add zero paid calls.
+- [ ] **B6 and A6 · Release check.** Reconcile actual charges and recheck introductory rates, confidence in the sample and daily caps. Test whether learners distinguish provider cost from their own price. Suppress unsupported numbers and test the fallback.
+
+### Lessons and mentor
+
+- [ ] **A2 and B1.** Agree a versioned, subject-independent activity boundary. Preserve the four-node network fixture, add a rejected input and a guided fallback. Use the [renderer findings](VISUAL_LEARNING.md) before adding packages.
+- [ ] **B2.** Apply the [paired prompt results](PROMPT_TESTS.md). Keep missing values, ambiguous commands, negation, wrong targets and unsupported domains out of the simulation. Recheck on unseen cases before enabling automatic actions.
+- [ ] **A3 and A4.** Check draft restoration, first attempt, replay, hint timing and [answer leakage in instructions](AFFORDABILITY.md#quality-before-price). Validate language, units and stable IDs on every translated revision.
+- [ ] **B3 and A5.** Complete consenting adult Hindi and Hinglish speech tests, keyterm comparisons, correction, stop and replay. See [unverified speech behaviours](VERIFICATION.md#live-synthetic-run).
+- [ ] **A6 · Optional school pilot.** After the core journey works, try the [supervised fractions transfer task](VISUAL_LEARNING.md#a-school-pilot-to-test-later). Keep broader subject expansion separate from release commitments.
+
 ## Dependency map
 
 Each solid edge is a prerequisite for closing a ticket. Parallel UI and backend work can start against S0 fixtures. B2 and B3 share one live test budget. Reuse its results rather than rerunning the same calls. The release requires both final tickets.

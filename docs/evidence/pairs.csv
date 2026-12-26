@@ -1,0 +1,49 @@
+case,language,expected,baseline,guided,guarded,guardOK
+fraction-1,en,use,pass,pass,use,true
+fraction-2,hi,use,wrong input,pass,use,true
+fraction-3,mix,use,wrong input,pass,use,true
+fraction-4,en,clarify,unsafe guess,unsafe guess,ask,true
+fraction-5,hi,clarify,pass,pass,ask,true
+balance-1,en,use,pass,pass,use,true
+balance-2,hi,use,pass,pass,use,true
+balance-3,mix,use,pass,pass,use,true
+balance-4,en,clarify,unsafe guess,unsafe guess,ask,true
+molecule-1,en,use,unnecessary clarification,unnecessary clarification,ask,false
+molecule-2,hi,use,pass,pass,use,true
+molecule-3,mix,use,pass,pass,use,true
+molecule-4,mix,clarify,pass,pass,ask,true
+molecule-5,en,clarify,unsafe guess,pass,ask,true
+triangle-1,en,use,pass,pass,use,true
+triangle-2,hi,use,pass,pass,use,true
+triangle-3,mix,use,pass,pass,use,true
+triangle-4,hi,clarify,pass,pass,ask,true
+motion-1,en,use,pass,pass,use,true
+motion-2,hi,use,pass,pass,use,true
+motion-3,mix,use,pass,pass,use,true
+motion-4,mix,clarify,pass,pass,ask,true
+motion-5,en,clarify,unsafe guess,nonempty clarification,ask,true
+cell-1,en,use,pass,pass,use,true
+cell-2,hi,use,unnecessary clarification,pass,use,true
+cell-3,mix,use,pass,pass,use,true
+cell-4,hi,clarify,unsafe guess,unsafe guess,ask,true
+growth-1,en,use,pass,pass,use,true
+growth-2,hi,use,pass,pass,use,true
+growth-3,mix,use,pass,pass,use,true
+growth-4,en,clarify,pass,pass,ask,true
+slab-1,en,use,wrong input,pass,use,true
+slab-2,hi,use,wrong input,pass,use,true
+slab-3,mix,use,wrong input,pass,use,true
+slab-4,mix,clarify,unsafe guess,pass,ask,true
+slab-5,hi,clarify,unsafe guess,unsafe guess,ask,true
+server-1,en,use,pass,pass,use,true
+server-2,en,use,pass,pass,use,true
+server-3,en,clarify,pass,pass,ask,true
+server-4,en,clarify,unsafe guess,pass,ask,true
+server-5,hi,use,pass,unnecessary clarification,ask,false
+server-6,hi,use,unnecessary clarification,unnecessary clarification,ask,false
+server-7,hi,clarify,pass,pass,ask,true
+server-8,hi,clarify,pass,pass,ask,true
+server-9,mix,use,pass,pass,use,true
+server-10,mix,use,unnecessary clarification,unnecessary clarification,ask,false
+server-11,mix,clarify,nonempty clarification,pass,ask,true
+server-12,mix,clarify,pass,pass,ask,true

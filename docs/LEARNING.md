@@ -75,6 +75,8 @@ Compare matched recordings with and without the shortlist. Include a sentence co
 
 ## Accuracy before token savings
 
+Start with the [visual study](VISUAL_LEARNING.md) and [individual prompt comparison](PROMPT_TESTS.md). Their scores cover different tasks. Preserve the [draft and translation failure cases](AFFORDABILITY.md#quality-before-price) in future content reviews.
+
 Keep the [eight-call smoke test](SPEC.md#p0-provider-verification) separate from this optional experiment. The smoke test checks that integration works. It cannot establish accuracy. Each additional live run needs its own declared request and spend ceiling. Start offline with fixtures. Do not infer quality from the model’s parameter count.
 
 | Pass | What stays fixed | What changes and what to record |
