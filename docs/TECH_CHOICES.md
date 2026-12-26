@@ -8,11 +8,11 @@
 
 | Layer | Choose first | Why and when to revisit |
 | --- | --- | --- |
-| Product UI | React, Tailwind CSS, selected shadcn/ui primitives and a small shared set of visual tokens | A consistent starting point for menus, forms, dialogs and focus. Give the canvas and lesson controls their own design. Check accessibility in the finished interaction. |
+| Product UI | React, Tailwind CSS v4, optional lightweight shadcn/ui primitives & Lucide icons (`#3`) and a small shared set of visual tokens | Krisha may evolve the visual direction beyond the S0 scaffold, reviewing one 360 px and 1440 px view together in `#3`, then reusing those tokens across `#5`–`#13`. Check accessibility in the finished interaction. |
 | Canvas | React Flow with custom nodes and a pure TypeScript simulation | Edges and ports are central to grading. Move to a whiteboard engine only if freehand editing becomes a core requirement. |
 | State | Typed reducer with explicit events, separate audio controller and versioned device checkpoints | Trace one user action through one transition. Add a selector-based store only if profiling shows avoidable canvas redraws or state sharing becomes difficult. |
-| Contracts | Zod validation plus compatible JSON Schema for Sarvam | One boundary for UI fixtures and real outputs. Verify the exported subset against the provider before committing to schema tooling. |
-| Server | Next.js route handlers and one server-side Sarvam adapter | Share types and deployment between two engineers. Split out Python only for a demonstrated dependency. |
+| Contracts | Zod 4 validation plus built-in `z.toJSONSchema()` for Sarvam | One boundary for UI fixtures and real outputs without external v3 schema packages. Verify the exported subset against the provider before committing to schema tooling. |
+| Server | Next.js narrow route handlers (`/api/mentor/turn`, `/api/courses/*`, `/api/speech/*`, `/api/usage/summary`), one server-only `src/server/sarvam/transport.ts` and one `withPaidGate` policy | Splitting STT, mentor and TTS into separate routes avoids serverless timeout risk and supports editable transcripts between steps. Split out Python only for a demonstrated dependency. |
 | Content | Checked-in reviewed JSON and public audio assets | Makes the guided demo independent of provider availability. Move catalogue reads behind a database adapter when publishing needs it. |
 | Protected release | Supabase Auth with Google OAuth, Postgres for progress and usage, Storage only for saved audio | Fewer separate services and one database transaction for quota enforcement. Confirm a real outside account can sign in. |
 | Tests | Vitest for rules and adapters, Playwright for primary flows and visual evidence | Run with fixtures by default. Reserve real provider calls for bounded evaluation. |
