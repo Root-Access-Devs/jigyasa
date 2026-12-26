@@ -13,14 +13,14 @@ Start here before claiming or coding any issue (`#3`–`#14`). This document is 
 | Area | Locked Decision | Issues Affected |
 | --- | --- | --- |
 | **Team topology** | **Option A — Full Vertical Split.** Each engineer owns complete vertical loops spanning AI, Visual/UI, Backend/State, and Content Prep. Never split an AI prompt from its validator, eval harness, or direct I/O consumer. | All (`#3`–`#14`) |
-| **Shared foundation (`S0.5`)** | Land a tiny shared TypeScript contracts + mock fixtures PR (`src/learning/contracts/*`, `src/fixtures/*`, `src/server/sarvam/transport.ts`, `src/server/policy/gateway.ts`) immediately after this docs handoff so both engineers' AI agents compile against identical types from Hour 1. | All (`#3`–`#14`) |
+| **Shared foundation (`C0` / `S0.5`)** | Locks shared Zod 4 contracts (`src/learning/contracts/*`), bilingual engine message catalog (`messages.ts`), narrow `ContentRepository` (`repository.ts`), React prop contracts (`ui.ts`) + drop-in stub components (`src/fixtures/stubs.tsx`), semantic Tailwind v4 tokens (`globals.css`), `lucide-react` + `clsx` + `tailwind-merge` (`src/ui/cn.ts`), server-only `src/server/sarvam/transport.ts`, and `withPaidGate` + CLI-only `createDevEvalPolicy` (`src/server/policy/gateway.ts`). | All (`#3`–`#14`) |
 | **Draw palette exercise** | **4-node model.** Learn & Test use 4 nodes (`client`, `lb`, `A`, `B`). Draw starts with `client`, `lb`, and `A` only; the learner drags (or taps/keyboard-adds) the missing backup `Server B` from a palette, connects `lb → B`, and replays either server failing. | `#4`, `#5`, `#7`, `#13` |
-| **Visual design & styling** | **Tailwind v4** (Krisha may add lightweight `shadcn/ui` primitives and `lucide-react` in `#3`). Krisha may evolve the visual direction beyond the S0 green/cream scaffold; review one 360 px and one 1440 px view together during `#3`, then reuse those design tokens across `#5`–`#13`. | `#3`, `#5`, `#6`, `#7`, `#9`, `#10`, `#11`, `#12`, `#13` |
+| **Visual design & styling** | **Tailwind v4** with shared semantic `@theme inline` tokens in `src/app/globals.css`, plus `lucide-react`, `clsx`, `tailwind-merge`, and `src/ui/cn.ts` installed once in `C0` (avoiding `package-lock.json` conflicts). Krisha evolves token values and optional shadcn/ui primitives in `#3`, reviewing one 360 px and one 1440 px view together so `#5`–`#13` inherit the theme automatically. | `#3`, `#5`, `#6`, `#7`, `#9`, `#10`, `#11`, `#12`, `#13` |
 | **Language coverage** | **English navigation** with **English + Hindi lesson content** and **Hinglish questions** (preserving canonical English technical names like `Server A`, `Load balancer`, `health check`). Krisha owns English & Hindi learner-facing copy (`#7`); Antriksh owns schemas & semantic answer checks (`#4`); both review meaning together. | `#3`, `#4`, `#6`, `#7`, `#8`, `#9`, `#11`, `#13` |
-| **Course Planner scope** | Keep `#3` lean (homepage, catalogue, reviewed course entry, affordability slot, `/lessons/[lessonId]` route) so `#5`, `#7`, and `#9` unblock quickly. `#9` owns the full **Personalised Course Planner** vertical: goal form, reviewed-course match first, editable 3–5 objective outline, and 1-section on-demand expansion (fixture-backed until `#12` enables live metered calls). | `#3`, `#9`, `#12`, `#13` |
+| **Course Planner scope** | Keep `#3` lean (homepage, catalogue, reviewed course entry, affordability slot, `/lessons/[lessonId]` route) so `#5`, `#7`, and `#9` unblock quickly. `#9` owns the full **Personalised Course Planner** vertical: goal form, reviewed-course match first (links to `/lessons/lb-health`), editable 3–5 objective outline, and 1-section on-demand expansion rendered **inline** as a graded `concept-check` card (`correctOptionId` + `hints`, fixture-backed until `#12` enables live metered calls). | `#3`, `#9`, `#12`, `#13` |
 | **Second subject (Fractions)** | **Optional post-demo stretch only.** System design (`lb-health`) is P0. `#5` builds the generic `ActivityRegistry` boundary so a future Fractions activity requires zero player changes, without building Fractions during `#4`/`#5`. | `#4`, `#5`, `#13` |
 | **Live mentor diagram actions** | Keep diagram actions guided while `#6` is below the **11/12 unseen holdout gate** (and 0 unsafe mutations). Once passed, render a mentor-proposed change card and wait for an explicit **Apply** click before mutating the canvas. | `#6`, `#11`, `#13` |
-| **Browser mic audio format** | `#11` records native browser `MediaRecorder` (`audio/webm` on Chromium/Firefox, `audio/mp4` on Safari, <=15 s and <=2 MB). `#8` validates browser container formats server-side (plus PCM WAV for synthetic fixtures) and sends directly to Sarvam Saaras v4. | `#8`, `#11` |
+| **Browser mic & TTS delivery** | `#11` records native `MediaRecorder` (`audio/webm` / `audio/mp4`, <=15 s). `#8` validates container magic bytes (`EBML` WebM, `ftyp` MP4, `RIFF/WAVE` WAV) + size caps (`<=512 KB` WebM/MP4, `<=2 MB` WAV) via `validateAudioPayload()`. `/api/speech/synthesize` returns `{ delivery: 'url' }` (static public clips) **or** `{ delivery: 'inline', audioBase64 }` (cached in browser memory) so `#8`/`#11` have zero blocker on `#10` Supabase Storage. | `#8`, `#11` |
 | **Monotonic scene revision** | `Reset` must **increment** `scene.revision` (or carry a monotonic `resetEpoch`) rather than resetting to `0`, preventing delayed in-flight mentor turns from mutating a freshly reset scene. | `#4`, `#5`, `#6`, `#7` |
 | **Affordability & ₹5/day cap** | Enforce the **₹5/user/day** and **25% global demo cap** in `#12`. Keep unverified rupee hypotheses (`₹1–2/course`, `₹10/day`) hidden behind a feature flag until verified; display a clear free-learning path when hidden. | `#3`, `#11`, `#12`, `#13`, `#14` |
 
@@ -109,11 +109,16 @@ Every metered route calls **one** server policy wrapper (`withPaidGate` in `src/
   - `{ type: 'removeEdge'; sceneRevision: number; from: NodeId; to: NodeId }`
   - `{ type: 'reverseEdge'; sceneRevision: number; from: NodeId; to: NodeId }`
   - `{ type: 'reset'; sceneRevision: number }`
-- **Structured `ActionResult`:**
+- **Structured `ActionResult` & bilingual message catalog (`src/learning/contracts/messages.ts`):**
   - `{ ok: true; scene: GraphScene; trace: TraceEvent; repairScore?: RepairRubricResult }`
-  - `{ ok: false; code: 'STALE_REVISION' | 'REVERSED_EDGE' | 'DUPLICATE_EDGE' | 'SELF_LINK' | 'UNKNOWN_NODE' | 'NODE_ALREADY_PRESENT' | 'DISALLOWED_IN_MODE' | 'INVALID_PORT'; reasonKey: string; hintKey?: string; scene: GraphScene }`
-- **Draw rubric (`RepairRubricResult`):** 3 checks scored deterministically on a clean copy — (1) `client → lb` path present, (2) two distinct outbound links `lb → A` and `lb → B` to present servers, (3) clean replay succeeds when `A` fails alone **and** when `B` fails alone. Returns first unmet condition with a specific hint key.
-- **Subject-independent `ActivityDefinition<TScene, TIntent>`:** `{ id, version, titleKey, initialScene, applyIntent, grade, renderComponent, accessibleSummary }`. Registered once in `src/ui/canvas/registry.ts`; player (`#7`) never switches on lesson IDs.
+  - `{ ok: false; code: ActionRejectionCode; reasonKey: RejectionReasonKey; hintKey?: HintKey; scene: GraphScene }`
+  - All `messageKey`, `reasonKey`, and `hintKey` values are strict enum unions formatted into English or Hindi via `formatEngineMessage(key, locale, params)`.
+- **Controlled workspace props & drop-in stubs (`src/learning/contracts/ui.ts`, `src/fixtures/stubs.tsx`):**
+  - `#7` Player owns logical lesson state (`scene`, `locale`, `activeStepId`, `draftChoice`, `attempts`, `checkpoint`) and mounts `#5` Canvas (`CanvasViewProps`), `#6` Mentor (`MentorPanelProps`), `#11` Voice (`VoiceControlsProps`), `#10` Sign-In (`SignInGateProps`), and `#12` Allowance (`AllowanceBannerProps`).
+  - Parallel branches mount `MockCanvasStub`, `MockMentorStub`, `MockVoiceStub`, `MockSignInStub`, and `MockAllowanceStub` from `src/fixtures/stubs.tsx` until real components land.
+- **Narrow content interface (`src/learning/contracts/repository.ts`):** UI and player read courses, lessons, and glossaries through `ContentRepository` (`fixtureContentRepository` in `C0`, JSON adapters in `#3`/`#7`/`#8`).
+- **Draw rubric (`RepairRubricResult`):** 3 checks scored deterministically on a clean copy — (1) `client → lb` path present, (2) two distinct outbound links `lb → A` and `lb → B` to present servers, (3) clean replay succeeds when `A` fails alone **and** when `B` fails alone. Returns first unmet condition with a typed `HintKey`.
+- **Subject-independent `ActivityDefinition<TScene, TIntent>`:** `{ id, version, titleKey, initialScene, applyIntent, gradeDraw, accessibleSummary }`. Registered once in `src/ui/canvas/registry.ts`; player (`#7`) never switches on lesson IDs.
 
 ### 4.2 Bilingual Lesson & Checkpoint Contract (`#3` ↔ `#4` ↔ `#7`)
 
@@ -133,9 +138,10 @@ Every metered route calls **one** server policy wrapper (`withPaidGate` in `src/
 ### 4.4 Shared Sarvam Transport & `withPaidGate` Policy (`#6`, `#8`, `#9` ↔ `#12`)
 
 - **One server-only transport (`src/server/sarvam/transport.ts`):** Owns `SARVAM_KEY` / `SARVAM_API_KEY`, `https://api.sarvam.ai/` base URL, `redirect: 'error'`, 30 s timeout, normalized errors, and token/character/duration usage extraction. No other file reads `SARVAM_KEY` or calls `api.sarvam.ai`.
-- **One policy gate (`src/server/policy/gateway.ts`):** `withPaidGate({ request, operation, idempotencyKey, estimatedMaxInr, cacheLookup, execute })`.
-  - Before `#12` lands, the `S0.5` stub fails closed (`{ ok: false, code: 'PAID_DISABLED', fallback: 'guided' }`) on real HTTP requests unless running deterministic offline tests with an injected fake gateway/transport.
-  - When `#12` lands, `withPaidGate` checks server-verified Supabase session (`#10`), owner access, rate limit, request dedup, atomic per-user ₹5/day + global 25% reservation, and reconciles actual usage to Postgres.
+- **One policy gate (`src/server/policy/gateway.ts`):** `withPaidGate({ operation, idempotencyKey, estimatedMaxInr, publicCacheLookup, privateCacheLookup, execute })`.
+  - `publicCacheLookup` runs before auth (reviewed public assets only, `0` paid calls). `privateCacheLookup({ userId })` runs **only after** server-verified identity passes (strict owner isolation).
+  - HTTP `/api/*` routes stay strictly `failClosedPolicy` (`AUTH_REQUIRED` / `PAID_DISABLED` with guided fallback) until `#12` activates Supabase Auth + atomic Postgres reservations (₹5/user/day + 25% global cap).
+  - Opt-in CLI `--live` evaluation scripts (`#6`, `#8`, `#9`) run through the exact same `withPaidGate` using `createDevEvalPolicy({ maxCalls, maxInr })` (refuses to construct in `NODE_ENV === 'production'`).
 
 ---
 
