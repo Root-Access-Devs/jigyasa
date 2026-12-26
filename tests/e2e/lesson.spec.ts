@@ -1,48 +1,62 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
-for (const width of [360,1440]) {
-  test('guest predicts failover at '+width+'px',async({page})=>{
-    const paid: string[]=[]
-    page.on('request', request=>{
-      const url=new URL(request.url())
-      if(url.hostname==='api.sarvam.ai' || url.pathname.startsWith('/api/')) paid.push(url.pathname)
-    })
-    await page.setViewportSize({width,height:900})
+function trackPaidRequests(page: Page) {
+  const paid: string[] = []
+  page.on('request', request => {
+    const url = new URL(request.url())
+    if (url.hostname === 'api.sarvam.ai' || url.pathname.startsWith('/api/')) paid.push(url.pathname)
+  })
+  return paid
+}
+
+for (const width of [360, 1440]) {
+  test('guest predicts failover at ' + width + 'px', async ({ page }) => {
+    const paid = trackPaidRequests(page)
+    await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
-    const entry = page.getByRole('button', {name:'Try load balancing'})
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    const entry = page.getByRole('link', { name: 'Try load balancing' })
     await expect(entry).toBeInViewport()
     await expect(page.getByText(/₹/)).toHaveCount(0)
-    await entry.press(width === 360 ? 'Space' : 'Enter')
+    if (width === 360) {
+      await entry.click()
+    } else {
+      await entry.press('Enter')
+    }
     await expect(page).toHaveURL(/\/lessons\/lb-health/)
-    await expect(page.getByRole('heading',{name:'Load balancing'})).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Load balancing' })).toBeVisible()
+    const simStatus = page.getByRole('region', { name: 'Request simulator' }).getByRole('status')
     const caption = page.locator('[data-node=B] small')
     await expect(caption).toBeVisible()
     const counter = await caption.boundingBox()
-    const log = await page.getByRole('status').boundingBox()
+    const log = await simStatus.boundingBox()
     expect(counter!.y + counter!.height).toBeLessThan(log!.y - 8)
-    const send=page.getByRole('button',{name:/Send request/})
+    const send = page.getByRole('button', { name: /Send request/ })
     await send.click()
-    await expect(page.getByRole('status')).toContainText('Server A')
+    await expect(simStatus).toContainText('Server A')
     await send.click()
-    await expect(page.getByRole('status')).toContainText('Server B')
-    await page.getByRole('button',{name:'Take Server A offline'}).click()
-    const submit=page.getByRole('button',{name:'Check prediction'})
+    await expect(simStatus).toContainText('Server B')
+    await page.getByRole('button', { name: 'Take Server A offline' }).click()
+    const submit = page.getByRole('button', { name: 'Check prediction' })
     await expect(submit).toBeDisabled()
-    await page.getByRole('radio',{name:'Server B'}).press('Space')
+    await page.getByRole('radio', { name: 'Server B' }).press('Space')
     await expect(page.getByText(/The health check removes/)).toHaveCount(0)
     await submit.click()
-    await expect(page.getByRole('heading',{name:'You got it.'})).toBeVisible()
-    await expect(page.getByRole('status')).toContainText('Request 3 → Server B')
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
-    await page.getByRole('button',{name:'Try again'}).click()
+    await expect(page.getByRole('heading', { name: 'You got it.' })).toBeVisible()
+    await expect(simStatus).toContainText('Request 3 → Server B')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await page.getByRole('button', { name: 'Try again' }).click()
     await expect(send).toBeVisible()
     expect(paid).toEqual([])
   })
 }
 
-test('catalogue, goal and preview work without a provider', async ({page}) => {
-  await page.setViewportSize({ width: 360, height: 740 })
+test('catalogue, goal, lab and fallbacks work at 360px with zero paid requests', async ({ page }) => {
+  const paid = trackPaidRequests(page)
+  const width = 360
+  await page.setViewportSize({ width, height: 740 })
   await page.goto('/')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   await page.keyboard.press('Tab')
   await page.getByLabel('Learning goal').focus()
   await expect(page.locator('.composer')).toHaveCSS('outline-style', 'solid')
@@ -56,40 +70,48 @@ test('catalogue, goal and preview work without a provider', async ({page}) => {
   await expect(page.locator('output')).toContainText('18 m')
   await page.getByText('Maths').click()
   await expect(page.locator('output')).toContainText('2/4')
-  await page.getByRole('link', {name: /Load balancing & failover/}).click()
+  await page.getByText('Computing').click()
+  await expect(page.getByRole('link', { name: /Open interactive simulator/ })).toHaveAttribute('href', '/lessons/lb-health')
+  await page.getByRole('link', { name: /Load balancing & failover/ }).click()
   await expect(page.getByText('What you’ll learn')).toBeVisible()
   await expect(page.getByText('lb-health@1')).toBeVisible()
-  await page.getByRole('link', {name: /health checks/i}).click()
-  await expect(page.getByText('Send request', {exact:false}).first()).toBeVisible()
-  for (const path of ['/courses/missing', '/lessons/lb-health@999']) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  await page.getByRole('link', { name: /health checks/i }).click()
+  await expect(page.getByText('Send request', { exact: false }).first()).toBeVisible()
+  for (const path of ['/courses/missing', '/lessons/lb-health@999', '/lessons/lb-health%40999']) {
     await page.goto(path)
     await expect(page.getByText('This content is unavailable')).toBeVisible()
-    const home = await page.getByRole('link', {name: '← Home'}).boundingBox()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    const home = await page.getByRole('link', { name: '← Home' }).boundingBox()
     expect(home!.height).toBeGreaterThanOrEqual(44)
-    await page.getByText('Try load balancing').click()
+    await page.getByRole('link', { name: 'Try load balancing' }).click()
     await expect(page).toHaveURL(/\/lessons\/lb-health$/)
   }
+  expect(paid).toEqual([])
 })
 
-test('keyboard learner can recover from a wrong prediction with reduced motion', async ({page}) => {
-  await page.emulateMedia({reducedMotion:'reduce'})
+test('keyboard learner can recover from a wrong prediction with reduced motion', async ({ page }) => {
+  const paid = trackPaidRequests(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/lessons/lb-health')
-  await page.getByRole('button',{name:/Send request/}).focus()
+  await page.getByRole('button', { name: /Send request/ }).focus()
   const key = (name: string) => page.keyboard.press(name)
   await key('Enter')
-  await expect(page.locator('path.active').first()).toHaveCSS('animation-name','none')
+  await expect(page.locator('path.active').first()).toHaveCSS('animation-name', 'none')
   await key('Tab')
   await key('Enter')
   await key('Tab')
-  const a = page.getByRole('radio',{name:'Server A'})
+  const a = page.getByRole('radio', { name: 'Server A' })
   await expect(a).toBeFocused()
-  await expect(a).toHaveCSS('outline-style','solid')
+  await expect(a).toHaveCSS('outline-style', 'solid')
   await key('Space')
   await key('Tab')
   await key('Enter')
-  await expect(page.getByRole('heading',{name:'Let’s trace that.'})).toBeVisible()
-  await expect(page.getByRole('status')).toContainText('Request 2 → Server B')
-  await page.getByRole('button',{name:'Try again'}).press('Enter')
-  await expect(page.getByRole('status')).toContainText('Waiting')
+  await expect(page.getByRole('heading', { name: 'Let’s trace that.' })).toBeVisible()
+  const simStatus = page.getByRole('region', { name: 'Request simulator' }).getByRole('status')
+  await expect(simStatus).toContainText('Request 2 → Server B')
+  await page.getByRole('button', { name: 'Try again' }).press('Enter')
+  await expect(simStatus).toContainText('Waiting')
   await expect(page.getByText('Healthy · 0 served')).toHaveCount(2)
+  expect(paid).toEqual([])
 })

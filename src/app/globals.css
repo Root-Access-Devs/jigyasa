@@ -4,8 +4,9 @@
    Use the Tailwind names from @theme below rather than raw hex values:
    - Surfaces: bg-page, bg-surface, bg-surface-muted, bg-surface-selected.
    - Dark simulator: bg-canvas, bg-canvas-bar, bg-node, border-node, text-on-canvas,
-     text-on-canvas-muted. Status, focus and accent colours switch to readable values
-     inside these backgrounds, so keep the same class names there.
+     text-on-canvas-muted. Status, focus and accent tokens switch to dark-surface values
+     inside these backgrounds. On dark surfaces use bg-accent text-white, text-highlight,
+     or text-signal — do NOT use text-accent on dark canvas (fails 4.5:1 AA contrast).
    - Text and lines: text-ink, text-ink-muted, border-border.
    - Actions: bg-signal with text-ink for the one main action on a marketing view;
      bg-accent with text-white for controls inside a lesson or panel.
@@ -16,6 +17,7 @@
    The subject tints (maths, chemistry, biology, computing) are reserved fills, not text. */
 :root {
   --signal: #ffb732;
+  --signal-hover: #ffa710;
   --bg-page: #fcfbf7;
   --bg-surface: #ffffff;
   --bg-surface-muted: #f2eee8;
@@ -29,21 +31,37 @@
   --fg-on-canvas-muted: #ddd7cf;
   --border-subtle: #e3ded7;
   --border-node: #bcae9f;
-  --accent-primary: #282824;
-  --accent-primary-hover: #48443a;
+
+  /* Light & dark semantic pairs — edit these once in :root to re-theme the entire app. */
+  --light-accent-primary: #282824;
+  --light-accent-primary-hover: #48443a;
+  --light-status-healthy: #12704f;
+  --light-status-offline: #b42318;
+  --light-status-pending: #b54708;
+  --light-focus-ring: #a65100;
+
+  --dark-accent-primary: #a05f00;
+  --dark-accent-primary-hover: #8a5000;
+  --dark-status-healthy: #7fd6ae;
+  --dark-status-offline: #ffb9a7;
+  --dark-status-pending: #ffb732;
+  --dark-focus-ring: #ffb732;
+
+  --accent-primary: var(--light-accent-primary);
+  --accent-primary-hover: var(--light-accent-primary-hover);
   --accent-highlight: #f8cc99;
-  --status-healthy: #12704f;
-  --status-offline: #b42318;
+  --status-healthy: var(--light-status-healthy);
+  --status-offline: var(--light-status-offline);
   --status-offline-bg: #513737;
   --mentor: #7047eb;
   --maths: #e87524;
   --maths-bg: #fff4eb;
   --chemistry-bg: #f3efff;
   --biology-bg: #ecfdf5;
-  --computing: #282824;
-  --computing-bg: #fff0ce;
-  --status-pending: #b54708;
-  --focus-ring: #a65100;
+  --computing: var(--light-accent-primary);
+  --computing-bg: var(--bg-surface-selected);
+  --status-pending: var(--light-status-pending);
+  --focus-ring: var(--light-focus-ring);
   --radius-card: 16px;
   --radius-control: 10px;
   --font-display: Newsreader, Devanagari, Georgia, serif;
@@ -76,6 +94,8 @@
   --color-pending: var(--status-pending);
   --color-focus: var(--focus-ring);
   --color-node: var(--bg-node);
+  --color-node-border: var(--border-node);
+  --border-color-node: var(--border-node);
   --color-on-canvas: var(--fg-on-canvas);
   --color-on-canvas-muted: var(--fg-on-canvas-muted);
   --color-offline-surface: var(--status-offline-bg);
@@ -88,21 +108,24 @@
   --font-mono: var(--font-mono);
 }
 
-/* Dark surfaces need lighter status and focus colours. A light panel nested inside one switches back. */
+/* Dark surfaces switch to the dark root token pair; light panels nested inside switch back. */
 .bg-canvas, .bg-canvas-bar, .bg-node, .board, .experiment {
-  --status-healthy: #7fd6ae;
-  --status-offline: #ffb9a7;
-  --status-pending: #ffb732;
-  --focus-ring: #ffb732;
+  --status-healthy: var(--dark-status-healthy);
+  --status-offline: var(--dark-status-offline);
+  --status-pending: var(--dark-status-pending);
+  --focus-ring: var(--dark-focus-ring);
 }
-.bg-canvas, .bg-canvas-bar, .bg-node { --accent-primary: #a05f00; --accent-primary-hover: #8a5000 }
+.bg-canvas, .bg-canvas-bar, .bg-node {
+  --accent-primary: var(--dark-accent-primary);
+  --accent-primary-hover: var(--dark-accent-primary-hover);
+}
 .bg-page, .bg-surface, .bg-surface-muted, .bg-surface-selected {
-  --status-healthy: #12704f;
-  --status-offline: #b42318;
-  --status-pending: #b54708;
-  --focus-ring: #a65100;
-  --accent-primary: #282824;
-  --accent-primary-hover: #48443a;
+  --status-healthy: var(--light-status-healthy);
+  --status-offline: var(--light-status-offline);
+  --status-pending: var(--light-status-pending);
+  --focus-ring: var(--light-focus-ring);
+  --accent-primary: var(--light-accent-primary);
+  --accent-primary-hover: var(--light-accent-primary-hover);
 }
 
 @font-face { font-family: Newsreader; src: url('../ui/shell/newsreader-latin-wght-normal.woff2'); font-weight: 200 800; font-display: swap }
@@ -110,13 +133,15 @@
 @font-face { font-family: GeistMono; src: url('../ui/shell/GeistMono-Variable.woff2'); font-weight: 100 900; font-display: swap }
 @font-face { font-family: Devanagari; src: url('../ui/shell/noto-sans-devanagari-devanagari-wght-normal.woff2'); font-weight: 100 900; font-display: swap }
 
-body { background: var(--bg-page); color: var(--ink); font-family: var(--font-sans) }
-:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px }
-button, select, input[type=range] { cursor: pointer; min-height: 44px }
+@layer base {
+  body { background: var(--bg-page); color: var(--ink); font-family: var(--font-sans) }
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px }
+  button, select, input[type=range] { cursor: pointer; min-height: 44px }
+}
 .hub {
   min-height: calc(100vh - 65px);
-  background: radial-gradient(ellipse at top right, #ffe6a3a6, transparent 67%),
-              linear-gradient(145deg, #fcfaf6, #fff9eb 60%, #fbf7f0);
+  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--signal) 30%, transparent), transparent 67%),
+              linear-gradient(145deg, var(--bg-page), color-mix(in srgb, var(--bg-surface-selected) 55%, var(--bg-page)) 60%, var(--bg-page));
 }
 .logo, .entry, .options, .options label, .options button, .course { display: flex; align-items: center; gap: 12px }
 .logo { width: fit-content; font: 690 21px/1 var(--font-sans); letter-spacing: -.055em; min-height: 44px; border-radius: 8px; gap: 8px }
@@ -240,8 +265,8 @@ html { scroll-padding-top: 76px }
   gap: 44px;
   padding: 24px 30px;
   border-radius: var(--radius-card);
-  background: linear-gradient(115deg, #302f2b, #201f1b);
-  color: white;
+  background: linear-gradient(115deg, var(--bg-canvas-bar), var(--bg-canvas));
+  color: var(--fg-on-canvas);
   min-height: 208px;
 }
 .experiment label { display: block; color: #e1ddd3; font-size: 14px }
@@ -286,15 +311,15 @@ html { scroll-padding-top: 76px }
 .strip { display: flex; gap: 3px; height: 52px; margin-bottom: 12px }
 .strip span { flex: 1; border-radius: 3px }
 .entry { font-weight: 650; color: var(--ink); background: var(--signal); min-height: 48px; padding: 0 20px; border-radius: var(--radius-control) }
-.entry:hover { background: #ffa710 }
-.course { margin: 14px 0; gap: 22px; padding: 16px; border-color: #e8decb }
+.entry:hover { background: var(--signal-hover) }
+.course { margin: 14px 0; gap: 22px; padding: 16px; border-color: var(--border-subtle) }
 .course-copy { flex: 1 }
 .course-copy h3 { margin-bottom: 4px }
 .course-copy p { line-height: 1.6 }
 .course-art {
   display: flex; align-items: center; justify-content: center; gap: 18px;
-  width: 154px; min-height: 100px; border-radius: 10px;
-  color: #ffcb66; background: linear-gradient(135deg, #38352e, #201f1b);
+  width: 154px; min-height: 100px; border-radius: var(--radius-control);
+  color: var(--accent-highlight); background: linear-gradient(135deg, var(--bg-canvas-bar), var(--bg-canvas));
 }
 .course-art > span { display: grid; gap: 14px; position: relative }
 .course-art > span::before {
@@ -361,34 +386,34 @@ p,legend { color:var(--muted) }
 .goal { font-size:clamp(16px,2vw,19px) }
 .workspace { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr); margin-top:32px; gap:18px }
 .board,.guide { border-radius:20px; overflow:hidden; display:flex; flex-direction:column }
-.board { color:#fff; background:radial-gradient(#ffffff1a 1px,transparent 1.2px) 0 0/18px 18px,#26221f }
-.toolbar,.trace { background:#352e2c; padding:8px 22px; font-size:14px }
-.trace { font-family:var(--font-mono); min-height:56px; justify-content:flex-start; gap:10px; color:#f2eee8 }
+.board { color:var(--fg-on-canvas); background:radial-gradient(#ffffff1a 1px,transparent 1.2px) 0 0/18px 18px,var(--bg-canvas) }
+.toolbar,.trace { background:var(--bg-canvas-bar); padding:8px 22px; font-size:14px }
+.trace { font-family:var(--font-mono); min-height:56px; justify-content:flex-start; gap:10px; color:var(--bg-surface-muted) }
 .trace span { color:var(--lime); font-size:24px }
 /* The paths join icon centres. Reserve space below for the two caption lines. */
 .network { position:relative; flex:1; min-height:290px; margin:0 4% 44px }
-.links { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:#bcae9f; stroke-width:2; stroke-dasharray:5 5 }
+.links { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:var(--border-node); stroke-width:2; stroke-dasharray:5 5 }
 .active { stroke:var(--lime); stroke-width:3; animation:route 1s linear infinite }
 @media(prefers-reduced-motion:reduce){.active {animation:none}}
 .node { position:absolute; top:50%; left:14%; transform:translate(-50%,-50%); text-align:center; width:28%; font-size:clamp(13px,1.35vw,16px) }
 .node[data-node=lb] { left:46%; width:32% }
 .node[data-node=A],.node[data-node=B] { left:85%; top:25%; width:32% }
 .node[data-node=B] {top:75%}
-.node svg { width:clamp(54px,6vw,76px); height:auto; margin:auto; display:block; border-radius:18px; padding:13px; background:#514743; color:#fff; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; border:1px solid #bcae9f }
+.node svg { width:clamp(54px,6vw,76px); height:auto; margin:auto; display:block; border-radius:18px; padding:13px; background:var(--bg-node); color:var(--fg-on-canvas); fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; border:1px solid var(--border-node) }
 .node-caption { position:absolute; width:100%; top:calc(100% + 6px); overflow-wrap:anywhere }
 .node strong { display:block; font-weight:600; line-height:1.25 }
-.node small { display:block; margin-top:3px; color:#ddd7cf; font-size:12px; line-height:1.3 }
+.node small { display:block; margin-top:3px; color:var(--fg-on-canvas-muted); font-size:12px; line-height:1.3 }
 .node[data-node=lb] svg,.hit svg { background:var(--lime); color:var(--ink) }
-.down small,.down svg { color:#ffb9a7 }
-.down svg { border-color:#ffb9a7; background:#513737 }
-.guide { background:white; padding:clamp(20px,2.6vw,34px); border:1px solid var(--line) }
+.down small,.down svg { color:var(--status-offline) }
+.down svg { border-color:var(--status-offline); background:var(--status-offline-bg) }
+.guide { background:var(--bg-surface); padding:clamp(20px,2.6vw,34px); border:1px solid var(--line) }
 progress { width:40%; accent-color:var(--green); height:8px }
 .actions { display:grid; gap:10px; margin-top:auto; padding-top:24px }
-button,label { display:flex; align-items:center; justify-content:center; background:white; color:var(--ink); cursor:pointer; min-height:46px; padding:10px 14px; font:inherit; font-weight:600; border:1px solid var(--line); border-radius:12px }
-button:hover,label:hover { background:#f2eee8 }
+button,label { display:flex; align-items:center; justify-content:center; background:var(--bg-surface); color:var(--ink); cursor:pointer; min-height:46px; padding:10px 14px; font:inherit; font-weight:600; border:1px solid var(--line); border-radius:var(--radius-control) }
+button:hover,label:hover { background:var(--bg-surface-muted) }
 :focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px }
 .primary { background:var(--green); color:white; border-color:var(--green) }
-.primary:hover { background:#48443a }
+.primary:hover { background:var(--accent-primary-hover) }
 .primary:disabled { opacity:.55; cursor:default }
 .guide>.primary { margin-top:22px }
 .reset,.reset:hover { color:white; border:0; background:transparent; font-size:14px }
@@ -396,7 +421,7 @@ button:hover,label:hover { background:#f2eee8 }
 fieldset { padding:0; margin:0; border:none; min-width:0 }
 legend { margin:0 0 8px; padding:0 }
 label { justify-content:flex-start; margin-top:6px; gap:10px }
-label:has(:checked) { border-color:var(--green); background:#fff0ce }
+label:has(:checked) { border-color:var(--green); background:var(--bg-surface-selected) }
 input { accent-color:var(--green) }
 @media(max-width:850px) { .workspace {grid-template-columns:1fr} .network {min-height:260px} }
 @media(max-width:520px) {

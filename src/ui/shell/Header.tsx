@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { House, FlaskConical, Compass, CircleUserRound, ChevronDown } from 'lucide-react'
 import type { AuthSession } from '../../learning/contracts/auth'
+import { APP_ROUTES } from '../../learning/contracts/registry'
 import { Brand } from './Entry'
 
 const destinations = [
@@ -21,20 +23,20 @@ export function Header({ session }: { session: AuthSession }) {
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
   }, [path])
-  const current = path !== '/' ? 'courses' : hash === '#lab' || hash === '#courses' ? hash.slice(1) : 'home'
+  const current = path !== APP_ROUTES.home ? 'courses' : hash === '#lab' || hash === '#courses' ? hash.slice(1) : 'home'
   const name = session.status === 'authenticated' ? session.displayName : 'Guest'
   return <header className="topbar">
     <div className="topbar-inner">
       <Brand />
       <nav aria-label="Main">
         {destinations.map(({ id, label, Icon }) => (
-          <a key={id} href={'/#' + id} aria-current={current === id ? 'location' : undefined}>
+          <Link key={id} href={`${APP_ROUTES.home}#${id}`} aria-current={current === id ? 'location' : undefined}>
             <Icon aria-hidden="true" />{label}
-          </a>
+          </Link>
         ))}
       </nav>
       <button className="account-trigger" popoverTarget="account-info" aria-label={'Account: ' + name}>
-        <CircleUserRound /><span>{name}</span><ChevronDown />
+        <CircleUserRound aria-hidden="true" /><span>{name}</span><ChevronDown aria-hidden="true" />
       </button>
       <div id="account-info" popover="auto">
         <strong>{session.status === 'authenticated' ? name : 'Guest account'}</strong>

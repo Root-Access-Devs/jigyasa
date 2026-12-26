@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { APP_ROUTES } from '../../../learning/contracts/registry'
 import { content } from '../../../ui/shell/content'
 import { Affordability, Breadcrumbs, Details, Unavailable } from '../../../ui/shell/Entry'
 
@@ -18,14 +19,14 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
       </ul>
     </section>
     <h2 className="text-xl font-semibold">Lessons</h2>
-    <ol>{course.lessons.map((ref, index) => <li key={ref.lessonId}>
+    <ol>{course.lessons.map((ref, index) => <li key={`${ref.lessonId}@${ref.revision}`}>
       <Link className="block rounded-control bg-accent p-4 font-medium text-white hover:bg-accent-hover"
-        href={'/lessons/' + ref.lessonId + '@' + ref.revision}>
+        href={`${APP_ROUTES.lesson(ref.lessonId)}@${ref.revision}`}>
         {index + 1}. {ref.title.en} →
         <span className="mt-1 block text-sm font-normal">{ref.estimatedMinutes} min · {ref.lessonId}@{ref.revision}</span>
       </Link>
     </li>)}</ol>
     <Affordability />
-    <section id="planner"><Link className="inline-flex min-h-11 items-center text-accent" href="/#goal">Set a learning goal →</Link></section>
+    <section id="planner"><Link className="inline-flex min-h-11 items-center text-accent" href={`${APP_ROUTES.home}#goal`}>Set a learning goal →</Link></section>
   </main></>
 }

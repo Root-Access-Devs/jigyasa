@@ -1,10 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { Atom, Sigma, Orbit, ArrowRight, ChevronDown, Clock3, Globe, Network, Play, RotateCcw } from 'lucide-react'
+import { APP_ROUTES } from '../../learning/contracts/registry'
 import { cn } from '../cn'
 
 const storageKey = 'jigyasa.goal.v1'
+const allowedLanguages = new Set(['English', 'Hindi'])
+const allowedTimes = new Set(['10', '20', '30', '45', '60'])
 
 export function Goal() {
   const [message, setMessage] = useState('')
@@ -12,8 +16,14 @@ export function Goal() {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
-      if (typeof saved?.topic === 'string' && typeof saved.language === 'string' && typeof saved.time === 'string') {
-        setGoal(saved)
+      if (
+        typeof saved?.topic === 'string' &&
+        typeof saved?.language === 'string' &&
+        typeof saved?.time === 'string' &&
+        allowedLanguages.has(saved.language) &&
+        allowedTimes.has(saved.time)
+      ) {
+        setGoal({ topic: saved.topic, language: saved.language, time: saved.time })
       }
     } catch {
       setMessage('Saved goal unavailable. You can still explore lessons.')
@@ -42,15 +52,15 @@ export function Goal() {
       <textarea aria-label="Learning goal" placeholder="Describe a skill or topic, like how cameras work…" required
         value={goal.topic} onChange={e => setGoal({ ...goal, topic: e.target.value })} />
       <div className="options">
-        <label><Globe /><select aria-label="Preferred language" value={goal.language}
+        <label><Globe aria-hidden="true" /><select aria-label="Preferred language" value={goal.language}
           onChange={e => setGoal({ ...goal, language: e.target.value })}>
           <option>English</option><option>Hindi</option>
-        </select><ChevronDown aria-hidden /></label>
-        <label><Clock3 /><select aria-label="Study time" value={goal.time}
+        </select><ChevronDown aria-hidden="true" /></label>
+        <label><Clock3 aria-hidden="true" /><select aria-label="Study time" value={goal.time}
           onChange={e => setGoal({ ...goal, time: e.target.value })}>
           {[10, 20, 30, 45, 60].map(time => <option key={time} value={time}>{time} min</option>)}
-        </select><ChevronDown aria-hidden /></label>
-        <button>Save goal <ArrowRight /></button>
+        </select><ChevronDown aria-hidden="true" /></label>
+        <button>Save goal <ArrowRight aria-hidden="true" /></button>
       </div>
       <div role="status" className="text-sm text-ink-muted empty:hidden mt-3">{message}</div>
     </form>
@@ -77,7 +87,7 @@ export function Lab() {
             <input type="range" min="0" max="10" value={speed} onChange={e => { setRunning(false); setSpeed(+e.target.value) }} />
           </label>
           <button className="run" disabled={!speed} onClick={() => setRunning(!running)}>
-            {running ? <RotateCcw size={16} /> : <Play size={16} />}
+            {running ? <RotateCcw size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
             {running ? 'Reset' : 'Run experiment'}
           </button>
         </div>
@@ -104,8 +114,14 @@ export function Lab() {
           <output>1/2 = {parts / 2}/{parts}</output></div>
       </>}
       {subject === 'Computing' && <>
-        <div><h3>What if a server fails?</h3>Send requests and predict where traffic goes after a health check.</div>
-        <Network size={86} className="mx-auto text-accent" />
+        <div>
+          <h3>What if a server fails?</h3>
+          <p className="text-on-canvas-muted">Send requests and predict where traffic goes after a health check.</p>
+          <Link href={APP_ROUTES.lesson('lb-health')} className="run mt-3 inline-flex min-h-11 items-center">
+            Open interactive simulator <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+        <Network size={86} className="mx-auto text-signal" aria-hidden="true" />
       </>}
     </div>
   </section>

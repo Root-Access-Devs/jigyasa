@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight, Laptop, Waypoints, Server } from 'lucide-react'
+import { APP_ROUTES } from '../learning/contracts/registry'
 import { content } from '../ui/shell/content'
 import { Details, Entry, Affordability } from '../ui/shell/Entry'
 import { Goal, Lab } from '../ui/shell/Home'
@@ -18,7 +19,7 @@ export default async function Page() {
       <Lab />
       <section id="courses" aria-label="Explore courses">
         <h2>Explore courses</h2>
-        {courses.map(course => <Link className="course" key={course.id} href={'/courses/' + course.id}>
+        {courses.map(course => <Link className="course" key={course.id} href={APP_ROUTES.course(course.id)}>
           {course.id === 'system-design-lb' && <div className="course-art" aria-hidden="true">
             <Laptop /><Waypoints /><span><Server /><Server /></span>
           </div>}
@@ -26,7 +27,7 @@ export default async function Page() {
             <h3>{course.title.en}</h3>
             <Details course={course} />
           </div>
-          <span className="course-action">View course <ArrowUpRight /></span>
+          <span className="course-action">View course <ArrowUpRight aria-hidden="true" /></span>
         </Link>)}
         <Affordability />
       </section>
